@@ -65,3 +65,8 @@ Final structures are computational predictions. Review template coverage, alignm
 ```bash
 python -m pytest -q
 ```
+
+## Project credits
+
+- [Ankit (@ankitCUHP)](https://github.com/ankitCUHP) developed the pipeline.
+- [@kulharia](https://github.com/kulharia) provided project guidance.
