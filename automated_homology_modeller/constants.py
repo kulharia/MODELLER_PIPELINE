@@ -1,0 +1,28 @@
+"""Workflow stage definitions shared by orchestration and persistence."""
+
+STAGES = (
+    "INPUT_VALIDATED",
+    "TEMPLATE_SEARCH_COMPLETED",
+    "TEMPLATES_RETRIEVED",
+    "TEMPLATES_ASSESSED",
+    "TEMPLATES_SELECTED",
+    "ALIGNMENT_COMPLETED",
+    "ALIGNMENT_VALIDATED",
+    "MODELLING_COMPLETED",
+    "LOOP_REFINEMENT_COMPLETED",
+    "SIDECHAIN_REFINEMENT_COMPLETED",
+    "STRUCTURAL_REFINEMENT_COMPLETED",
+    "VALIDATION_COMPLETED",
+    "MODEL_RANKED",
+    "FINAL_STRUCTURE_GENERATED",
+    "PUBLICATION_GRAPHICS_COMPLETED",
+    "COMPLETED",
+)
+
+TERMINAL_FAILURES = ("FAILED_RETRYABLE", "FAILED_PERMANENT")
+
+
+def stage_index(stage: str) -> int:
+    if stage == "PENDING":
+        return -1
+    return STAGES.index(stage)

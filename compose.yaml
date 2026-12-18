@@ -1,0 +1,33 @@
+services:
+  modeller-pipeline:
+    image: modeller-pipeline:local
+    build:
+      context: .
+      args:
+        PROMOD3_PREFIX: ${PROMOD3_ENV:?Set PROMOD3_ENV to the absolute path of your ProMod3 environment}
+      additional_contexts:
+        modeller: ${MODELLER_ROOT:?Set MODELLER_ROOT to your MODELLER 10.8 usr directory}
+        promod3: ${PROMOD3_ENV}
+    working_dir: /pipeline
+    environment:
+      - KEY_MODELLER
+    user: "${LOCAL_UID}:${LOCAL_GID}"
+    group_add:
+      - "${DOCKER_GID}"
+    volumes:
+      - type: bind
+        source: ${BLAST_DB_DIR:?Set BLAST_DB_DIR to your formatted database directory}
+        target: /blastdb
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        bind:
+          create_host_path: false
+      # MolProbity runs in a sibling container and resolves mounts on the host.
+      - type: bind
+        source: ${PIPELINE_RUNS_DIR}
+        target: ${PIPELINE_RUNS_DIR}
+      - ./config.docker.yaml:/pipeline/config.docker.yaml:ro

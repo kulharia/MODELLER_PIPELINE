@@ -1,0 +1,179 @@
+# Fully automated MODELLER comparative-modelling pipeline configuration.
+# Relative paths are resolved against this file. CLI --input overrides input_fasta.
+
+
+project:
+  name: automated_homology_modelling
+  input_fasta: null                 # Required: a protein FASTA file.
+  output_directory: results
+  work_directory: work
+  cache_directory: cache
+  log_directory: logs
+  database: database/pipeline_state.sqlite
+
+protein_type: TM                  # TM | enzyme
+
+execution:
+  threads: 16
+  parallel_targets: 1              # Increase cautiously; each target also uses tool threads.
+  resume: true
+  force_restart: false              # Destructive checkpoint invalidation; normally leave false.
+  retry_failed: false
+  dry_run: false
+  verbose: true
+  log_level: DEBUG
+  max_retries: 3
+  retry_delay: 30
+  timeout: 86400
+  fail_fast: false
+
+sequence:
+  # reject | allow | replace_with_x. X/B/Z/J are ambiguous; other symbols always fail.
+  ambiguous_residues: reject
+
+tools:
+  blastp:
+    enabled: true
+    mode: local
+    executable: blastp
+    database: null               # Set to your formatted local BLAST database prefix.
+
+  mmseqs:
+    enabled: false
+    executable: mmseqs
+    database: null
+  hhsearch:
+    enabled: false
+    executable: hhsearch
+    database: null
+  mafft:
+    enabled: true
+    executable: mafft
+    threads: 16
+    strategy: auto
+  modeller:
+    enabled: true
+    # Set this to the Python executable that can import MODELLER.
+    python_executable: python
+    # Export the personal key at runtime; its value is never written to logs/config.
+    license_key_env: KEY_MODELLER
+  promod3:
+    executable: pm
+  pdb:
+    download_directory: cache/pdb_templates
+    preferred_format: mmcif
+    retain_original: true
+  pdbfixer:
+    enabled: true
+  openmm:
+    enabled: true
+    # Prefer NVIDIA CUDA, then another GPU backend, with an automatic CPU fallback.
+    platform: auto
+    platform_priority: [CUDA, OpenCL, CPU]
+    device_index: "0"
+    precision: mixed                  # mixed is fast while retaining stable force accumulation.
+    force_field: amber14-all.xml
+    water_model: null
+  validation:
+    dssp: mkdssp
+    tmalign: null
+    usalign: null
+    molprobity: null
+    phenix_molprobity: null          # Optional: path/name of phenix.molprobity.
+    molprobity_docker:
+      enabled: true
+      runtime: docker
+      image: francecosta/molprobity:v0.0.1
+      timeout_seconds: 3600
+
+template_search:
+  methods: [blastp]
+  evalue_threshold: 0.001
+  minimum_sequence_identity: 20.0
+  minimum_coverage: 50.0
+  maximum_templates: 20
+  allow_multiple_templates: true
+  preferred_resolution_angstrom: 3.5
+  maximum_resolution_angstrom: 5.0
+
+alignment:
+  minimum_coverage: 50.0
+  mafft_strategy: auto
+  remove_terminal_gaps: false
+  preserve_internal_gaps: true
+  maximum_internal_gap: 50
+
+modelling:
+  models_per_target: 30
+  use_multiple_templates: true
+  assess_methods: [DOPE, GA341]
+  optimization_level: normal        # fast | normal | slow
+  random_seed: -8123
+
+loop_refinement:
+  enabled: true
+  models_to_refine: 25
+  refinement_level: very_slow
+
+sidechain_refinement:
+  enabled: true
+
+refinement:
+  enabled: true
+  pdbfixer:
+    enabled: true
+    add_missing_atoms: true
+    add_missing_residues: false      # Deliberate safeguard: never infer entire missing regions here.
+    add_hydrogens: true              # Required by the default all-atom OpenMM force field.
+  openmm:
+    enabled: true
+    minimize_energy: true
+    maximum_iterations: 1000
+    restraint_strength: 10.0         # kJ mol-1 nm-2; TM atom weights vary by loop/backbone.
+    # OpenMM LocalEnergyMinimizer convergence threshold (force, not energy).
+    force_tolerance_kj_mol_nm: 10.0
+
+validation:
+  minimum_sequence_coverage: 70.0
+  minimum_sequence_identity: 95.0
+  maximum_severe_clashes: 20
+  check_missing_residues: true
+  check_missing_atoms: true
+  check_steric_clashes: true
+  check_ramachandran: true
+  check_secondary_structure: true
+
+selection:
+  retain_top_models: 3
+  require_sequence_match: true
+  ranking_method: multi_criteria
+  # Each group is normalized internally; raw scores from different methods are not mixed.
+  template_weights:
+    coverage: 0.30
+    identity: 0.25
+    coordinate_completeness: 0.15
+    resolution: 0.15
+    profile_evidence: 0.10
+    numbering_continuity: 0.05
+  model_weights:
+    coverage: 0.10
+    identity: 0.10
+    clashes: 0.10
+    sidechain_completeness: 0.05
+    dope_within_run: 0.15
+    ga341_within_run: 0.00
+    ramachandran_favored: 0.20
+    ramachandran_outliers: 0.15
+    rotamer_outliers: 0.10
+    molprobity_score: 0.05
+
+reporting:
+  generate_csv: true
+  generate_json: true
+  generate_html: true
+  generate_publication_images: true
+  publication_image_dpi: 500
+  publication_image_format: png
+  save_alignment: true
+  save_template_metadata: true
+  save_intermediate_models: true

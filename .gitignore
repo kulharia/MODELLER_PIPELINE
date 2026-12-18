@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Runtime state and scientific outputs (configured at the project root by default).
+/database/
+/logs/
+/cache/
+/work/
+/results/
+
+# Local inputs, settings, and credentials
+/.venv/
+/input/
+/inputs/
+/docker-runs/
+/config.local.yaml
+/.env
+/.env.*
+/AUDIT_REPORT.md
+/runs/

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+modeller_root=/opt/modeller/usr
+modeller_install=${modeller_root}/lib/modeller10.8
+modeller_arch=${modeller_install}/lib/x86_64-intel8
+
+export MODINSTALL10v8="${modeller_install}"
+export PYTHONPATH="${modeller_install}/modlib:${modeller_arch}${PYTHONPATH:+:${PYTHONPATH}}"
+export LD_LIBRARY_PATH="${modeller_root}/lib:${modeller_arch}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+
+exec /opt/pipeline-venv/bin/python "$@"
