@@ -4,6 +4,39 @@ This pipeline takes one or more protein sequences in a FASTA file and predicts a
 
 Each target has its own checkpoints. If a run is interrupted, repeat the same command with the same input and run directory to resume from the verified steps.
 
+## Example output
+
+These figures come from a sample run on the human histamine H1 receptor (UniProt P35367). Click any panel to open the original 500-DPI PNG.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/images/h1r/03_template_evidence.png"><img src="docs/images/h1r/03_template_evidence.png" alt="Sequence identity and query coverage for three selected templates" width="420"></a><br><strong>Template identity and coverage</strong></td>
+    <td width="50%" valign="top"><a href="docs/images/h1r/02_dssp_secondary_structure.png"><img src="docs/images/h1r/02_dssp_secondary_structure.png" alt="Residue-level secondary structure assignments and composition from DSSP" width="420"></a><br><strong>DSSP secondary structure</strong></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/images/h1r/01_ramachandran_plot.png"><img src="docs/images/h1r/01_ramachandran_plot.png" alt="Ramachandran plot showing backbone angles in the selected model" width="420"></a><br><strong>Ramachandran geometry</strong></td>
+    <td width="50%" valign="top"><a href="docs/images/h1r/08_molprobity_phenix_summary.png"><img src="docs/images/h1r/08_molprobity_phenix_summary.png" alt="MolProbity metrics for the selected model, including clashscore and geometry outliers" width="420"></a><br><strong>MolProbity / Phenix summary</strong></td>
+  </tr>
+</table>
+
+In this example, all nine candidates were flagged **Validated With Caution** by the pipeline.
+
+<details>
+<summary>See four more figures from this run</summary>
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/images/h1r/04_openmm_energy.png"><img src="docs/images/h1r/04_openmm_energy.png" alt="Model energies before and after OpenMM minimization" width="420"></a><br><strong>OpenMM minimization</strong></td>
+    <td width="50%" valign="top"><a href="docs/images/h1r/05_validation_heatmap.png"><img src="docs/images/h1r/05_validation_heatmap.png" alt="Heuristic Ramachandran outlier counts across nine models" width="420"></a><br><strong>Validation heatmap</strong></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/images/h1r/06_ranking_heatmap.png"><img src="docs/images/h1r/06_ranking_heatmap.png" alt="Heatmap of varying raw metrics across ranked models" width="420"></a><br><strong>Candidate-model evidence</strong></td>
+    <td width="50%" valign="top"><a href="docs/images/h1r/07_validation_status.png"><img src="docs/images/h1r/07_validation_status.png" alt="Validation issue counts across nine models, all flagged Validated With Caution" width="420"></a><br><strong>Validation status and issue counts</strong></td>
+  </tr>
+</table>
+
+</details>
+
 ## What you need
 
 - Python 3.10–3.12 and the packages in [requirements.txt](requirements.txt).
